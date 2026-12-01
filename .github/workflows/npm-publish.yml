@@ -191,16 +191,17 @@ jobs:
 
     - name: Publish Summary
       run: |
+        PKG=$(jq -r '.name' package.json)
         echo "## ✅ Publish Complete" >> $GITHUB_STEP_SUMMARY
         echo "" >> $GITHUB_STEP_SUMMARY
-        echo "- **Package**: @newrelic/video-core" >> $GITHUB_STEP_SUMMARY
+        echo "- **Package**: ${PKG}" >> $GITHUB_STEP_SUMMARY
         echo "- **Version**: ${{ env.PACKAGE_VERSION }}" >> $GITHUB_STEP_SUMMARY
         echo "- **NPM Tag**: ${{ env.NPM_TAG }}" >> $GITHUB_STEP_SUMMARY
-        echo "- **NPM URL**: https://www.npmjs.com/package/@newrelic/video-core/v/${{ env.PACKAGE_VERSION }}" >> $GITHUB_STEP_SUMMARY
+        echo "- **NPM URL**: https://www.npmjs.com/package/${PKG}/v/${{ env.PACKAGE_VERSION }}" >> $GITHUB_STEP_SUMMARY
         echo "" >> $GITHUB_STEP_SUMMARY
         echo "### Installation" >> $GITHUB_STEP_SUMMARY
         echo '```bash' >> $GITHUB_STEP_SUMMARY
-        echo "npm install @newrelic/video-core@${{ env.PACKAGE_VERSION }}" >> $GITHUB_STEP_SUMMARY
+        echo "npm install ${PKG}@${{ env.PACKAGE_VERSION }}" >> $GITHUB_STEP_SUMMARY
         echo '```' >> $GITHUB_STEP_SUMMARY
 
   s3-upload:
