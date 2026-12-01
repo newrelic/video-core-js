@@ -657,15 +657,6 @@ If the issue has been confirmed as a bug or is a feature request, please file a 
 
 Every release is published to npm with [provenance](https://docs.npmjs.com/generating-provenance-statements) enabled, linking the package to the GitHub Actions workflow that built it.
 
-### npm provenance
-
-When you install the package, npm automatically verifies provenance if your registry supports it. You can also inspect it directly:
-
-```bash
-npm install @newrelic/video-core
-npm audit signatures
-```
-
 ### Sigstore attestation
 
 For releases published via GitHub Actions, verify the build provenance of the release artifacts using the [GitHub CLI](https://cli.github.com):
