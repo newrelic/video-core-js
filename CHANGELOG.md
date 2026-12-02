@@ -1,3 +1,27 @@
+## [5.2.0](https://github.com/newrelic/video-core-js/compare/v5.1.1...v5.2.0) (2026-12-02)
+
+### New features
+
+- **Buffer drop logging:** A new `enableLogging` configuration option activates
+  runtime visibility into event buffer and retry queue capacity. When enabled, the
+  agent logs at `INFO` when a buffer reaches 85% fill, at `WARNING` at 90%, and at
+  `ERROR` on every evicted event with the session's cumulative drop count. Accepts
+  `false` (off), `true` (all levels), or a minimum level string (`INFO` | `WARNING`
+  | `ERROR`). Buffer limits, eviction, and harvest behavior are unchanged.
+- **QoE aggregate debug logging:** When `enableLogging` is active, `QOE_AGGREGATE`
+  values are logged at debug level in the same shape as the iOS agent.
+
+### Improvements
+
+- The retry queue is now covered by buffer drop logging alongside the event buffer —
+  both report fill percentage and drop counts when `enableLogging` is on.
+
+### Bug fixes
+
+- `numberOfErrors` is now correctly reported on the `END` event and QoE state resets
+  per view, preventing carry-over counts between views.
+- `enduser.id` is now included in `QOE_AGGREGATE` events.
+
 ## <small>5.1.1 (2026-10-30)</small>
 
 * Merge pull request #112 from newrelic/docs/changelog-update ([fc87910](https://github.com/newrelic/video-core-js/commit/fc87910)), closes [#112](https://github.com/newrelic/video-core-js/issues/112)
