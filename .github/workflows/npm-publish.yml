@@ -275,5 +275,5 @@ jobs:
     with:
       release-tag: ${{ needs.publish_and_deploy.outputs.release-tag }}
       s3-path: ${{ inputs.s3-path }}
-      enable-s3-upload: false   # ← set to true when AWS credentials are configured in npm-release environment
+      enable-s3-upload: true
     secrets: inherit
