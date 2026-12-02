@@ -1,33 +1,26 @@
-## 5.2.0 (2026-12-02)
+## [5.2.0](https://github.com/newrelic/video-core-js/compare/v5.1.1...v5.2.0) (2026-12-02)
 
-* feat: bump terser from 5.49.0 to 5.51.4 (#135) ([56c249b](https://github.com/newrelic/video-core-js/commit/56c249b)), closes [#135](https://github.com/newrelic/video-core-js/issues/135)
-* chore: add centralized CDN integrity monitor script (#132) ([3971dab](https://github.com/newrelic/video-core-js/commit/3971dab)), closes [#132](https://github.com/newrelic/video-core-js/issues/132)
-* chore: add CODEOWNERS for workflow and dependency files ([9425693](https://github.com/newrelic/video-core-js/commit/9425693))
-* chore: add CODEOWNERS for workflow and dependency files ([9c9ef4d](https://github.com/newrelic/video-core-js/commit/9c9ef4d))
-* chore: Add integrity manifest, attestation and GitHub Release to publish pipeline ([45ea807](https://github.com/newrelic/video-core-js/commit/45ea807))
-* chore: add npm downloads badge to README (#137) ([99c3c0a](https://github.com/newrelic/video-core-js/commit/99c3c0a)), closes [#137](https://github.com/newrelic/video-core-js/issues/137)
-* chore: add release integrity verification steps to README (#133) ([73cabf0](https://github.com/newrelic/video-core-js/commit/73cabf0)), closes [#133](https://github.com/newrelic/video-core-js/issues/133)
-* chore: bump aws-actions/configure-aws-credentials (#134) ([2f588b4](https://github.com/newrelic/video-core-js/commit/2f588b4)), closes [#134](https://github.com/newrelic/video-core-js/issues/134)
-* chore: bump the github-actions group with 2 updates (#128) ([620928f](https://github.com/newrelic/video-core-js/commit/620928f)), closes [#128](https://github.com/newrelic/video-core-js/issues/128)
-* chore: enable S3 upload for tracker repos (#136) ([faebe36](https://github.com/newrelic/video-core-js/commit/faebe36)), closes [#136](https://github.com/newrelic/video-core-js/issues/136)
-* chore: fetch generate-integrity-manifest.mjs from video-core-js at runtime (#130) ([b30998a](https://github.com/newrelic/video-core-js/commit/b30998a)), closes [#130](https://github.com/newrelic/video-core-js/issues/130)
-* chore: fix critical handlebars vulnerability in lockfile ([dd05cb0](https://github.com/newrelic/video-core-js/commit/dd05cb0))
-* chore: Pin checkout dependency ([e49cdcb](https://github.com/newrelic/video-core-js/commit/e49cdcb))
-* chore: publish npm before releasing and fix gh release publish command (#125) ([d7efb95](https://github.com/newrelic/video-core-js/commit/d7efb95)), closes [#125](https://github.com/newrelic/video-core-js/issues/125)
-* chore: read workflow inputs from environment variables ([25d4b2b](https://github.com/newrelic/video-core-js/commit/25d4b2b))
-* chore: replace delete global.window/document with undefined assignment (#122) ([a6359e8](https://github.com/newrelic/video-core-js/commit/a6359e8)), closes [#122](https://github.com/newrelic/video-core-js/issues/122)
-* chore: replace delete global.window/document with undefined assignment (#122) ([6c27855](https://github.com/newrelic/video-core-js/commit/6c27855)), closes [#122](https://github.com/newrelic/video-core-js/issues/122)
-* chore: replace delete global.window/document with undefined assignment (#122) ([fa3b303](https://github.com/newrelic/video-core-js/commit/fa3b303)), closes [#122](https://github.com/newrelic/video-core-js/issues/122)
-* chore: replace delete global.window/document with undefined assignment (#122) ([d752f62](https://github.com/newrelic/video-core-js/commit/d752f62)), closes [#122](https://github.com/newrelic/video-core-js/issues/122)
-* chore: upgrade test.yml actions from v4 to v5 for consistency ([899d414](https://github.com/newrelic/video-core-js/commit/899d414))
-* chore: verify the attestation before the S3 upload (#126) ([fa55d15](https://github.com/newrelic/video-core-js/commit/fa55d15)), closes [#126](https://github.com/newrelic/video-core-js/issues/126)
-* chore(deps): bump the github-actions group with 2 updates ([4f60054](https://github.com/newrelic/video-core-js/commit/4f60054))
-* Merge pull request #116 from newrelic/chore/fix-critical-audit-vuln ([d8d79f5](https://github.com/newrelic/video-core-js/commit/d8d79f5)), closes [#116](https://github.com/newrelic/video-core-js/issues/116)
-* Merge pull request #118 from newrelic/chore/add-codeowners ([77fb351](https://github.com/newrelic/video-core-js/commit/77fb351)), closes [#118](https://github.com/newrelic/video-core-js/issues/118)
-* Merge pull request #119 from newrelic/chore/pin-action-shas-add-dependabot ([ac83976](https://github.com/newrelic/video-core-js/commit/ac83976)), closes [#119](https://github.com/newrelic/video-core-js/issues/119)
-* Merge pull request #120 from newrelic/chore/read-workflow-inputs-from-env-vars ([f6ed002](https://github.com/newrelic/video-core-js/commit/f6ed002)), closes [#120](https://github.com/newrelic/video-core-js/issues/120)
-* Merge pull request #123 from newrelic/dependabot/github_actions/github-actions-6212fb2f78 ([c6dc1e4](https://github.com/newrelic/video-core-js/commit/c6dc1e4)), closes [#123](https://github.com/newrelic/video-core-js/issues/123)
-* Release/09 nov2026 (#124) ([299e9dd](https://github.com/newrelic/video-core-js/commit/299e9dd)), closes [#124](https://github.com/newrelic/video-core-js/issues/124) [#109](https://github.com/newrelic/video-core-js/issues/109) [#129](https://github.com/newrelic/video-core-js/issues/129)
+### New features
+
+- **Buffer drop logging:** A new `enableLogging` configuration option activates
+  runtime visibility into event buffer and retry queue capacity. When enabled, the
+  agent logs at `INFO` when a buffer reaches 85% fill, at `WARNING` at 90%, and at
+  `ERROR` on every evicted event with the session's cumulative drop count. Accepts
+  `false` (off), `true` (all levels), or a minimum level string (`INFO` | `WARNING`
+  | `ERROR`). Buffer limits, eviction, and harvest behavior are unchanged.
+- **QoE aggregate debug logging:** When `enableLogging` is active, `QOE_AGGREGATE`
+  values are logged at debug level in the same shape as the iOS agent.
+
+### Improvements
+
+- The retry queue is now covered by buffer drop logging alongside the event buffer —
+  both report fill percentage and drop counts when `enableLogging` is on.
+
+### Bug fixes
+
+- `numberOfErrors` is now correctly reported on the `END` event and QoE state resets
+  per view, preventing carry-over counts between views.
+- `enduser.id` is now included in `QOE_AGGREGATE` events.
 
 ## <small>5.1.1 (2026-10-30)</small>
 
