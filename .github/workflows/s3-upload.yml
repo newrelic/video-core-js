@@ -56,6 +56,7 @@ jobs:
     name: Checkout, Build, Upload and Verify
     if: ${{ inputs.enable-s3-upload == true }}
     runs-on: ubuntu-latest
+    environment: s3-publish
     steps:
     - name: Checkout release tag or master
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

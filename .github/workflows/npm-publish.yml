@@ -52,6 +52,7 @@ jobs:
     # Run when: release published, manually triggered, or called by another workflow
     if: ${{ github.event_name == 'release' || github.event_name == 'workflow_dispatch' || github.event_name == 'workflow_call' }}
     runs-on: ubuntu-latest
+    environment: npm-release
     outputs:
       package-version: ${{ steps.package-version.outputs.package-version }}
       release-tag: ${{ steps.package-version.outputs.release-tag }}
