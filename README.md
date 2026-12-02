@@ -2,7 +2,7 @@
 
 [![npm version](https://img.shields.io/npm/v/@newrelic/video-core.svg)](https://www.npmjs.com/package/@newrelic/video-core)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
-
+[![npm downloads](https://img.shields.io/npm/dm/@newrelic/video-core.svg)](https://www.npmjs.com/package/@newrelic/video-core)
 
 > **Note:** The `PageAction` event type is officially deprecated and is no longer maintained. It has been archived in the [`archived-master`](https://github.com/newrelic/video-core-js/tree/archived-master) branch for historical reference.
 
