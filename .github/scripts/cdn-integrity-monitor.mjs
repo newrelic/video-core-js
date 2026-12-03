@@ -11,7 +11,11 @@
  *
  * Usage: node cdn-integrity-monitor.mjs [--repo owner/name] [--releases 5]
  *        [--s3-base https://download.newrelic.com/media-agents/browser/hls-js]
- *        [--manifest <path>...]
+ *        [--manifest <path>...] [--upload-workflow <file.yml>...]
+ *
+ * --upload-workflow names the workflow file(s) whose runs upload to S3. A run that is
+ * still active marks the newest release as pending. Defaults to use-shared-publish.yml
+ * (publishes the release and uploads to S3) and s3-upload.yml (manual re-uploads).
  *
  * Environment variables:
  *   GITHUB_TOKEN  — optional, increases GitHub API rate limit
@@ -20,6 +24,7 @@ import { createHash } from 'node:crypto'
 import { readFile, appendFile } from 'node:fs/promises'
 
 const MANIFEST_ASSET = 'integrity-manifest.json'
+const DEFAULT_UPLOAD_WORKFLOWS = ['use-shared-publish.yml', 's3-upload.yml']
 
 // Generous grace period: the release is public as soon as it is published, but the
 // manifest is only attached and S3 files only land after the s3-upload job completes.
@@ -37,7 +42,7 @@ function isPipelineActive (run) {
 }
 
 function parseArgs (argv) {
-  const options = { repo: process.env.GITHUB_REPOSITORY, releases: 5, s3Base: '', manifests: [] }
+  const options = { repo: process.env.GITHUB_REPOSITORY, releases: 5, s3Base: '', manifests: [], uploadWorkflows: [] }
   for (let i = 0; i < argv.length; i++) {
     const [flag, inline] = argv[i].split('=')
     const value = () => inline ?? argv[++i]
@@ -45,9 +50,11 @@ function parseArgs (argv) {
     else if (flag === '--releases') options.releases = Number(value())
     else if (flag === '--s3-base') options.s3Base = value()
     else if (flag === '--manifest') options.manifests.push(value())
+    else if (flag === '--upload-workflow') options.uploadWorkflows.push(value())
     else throw new Error(`Unknown option ${flag}`)
   }
   if (!options.repo) throw new Error('--repo or GITHUB_REPOSITORY is required')
+  if (!options.uploadWorkflows.length) options.uploadWorkflows = DEFAULT_UPLOAD_WORKFLOWS
   if (!options.s3Base && !options.manifests.length) throw new Error('--s3-base is required when not using --manifest')
   return options
 }
@@ -71,17 +78,21 @@ function sha384 (buffer) {
   return `sha384-${createHash('sha384').update(Buffer.from(buffer)).digest('base64')}`
 }
 
-// Lists recent s3-upload.yml runs so we can tell whether the upload for the newest
-// release is still in progress. Returns null when the API is unreachable (callers
+// Lists recent runs of the workflows that upload to S3 so we can tell whether an
+// upload is still in progress. Returns null when the API is unreachable (callers
 // fall back to isWithinGrace). Requires actions: read permission on the job.
-async function listUploadRuns (repo, headers) {
+async function listUploadRuns (repo, workflows, headers) {
   try {
-    const response = await fetchWithRetry(
-      `https://api.github.com/repos/${repo}/actions/workflows/s3-upload.yml/runs?per_page=20`,
-      { headers }
-    )
-    if (!response.ok) throw new Error(`HTTP ${response.status}`)
-    const { workflow_runs: runs = [] } = await response.json()
+    const runs = []
+    for (const workflow of workflows) {
+      const response = await fetchWithRetry(
+        `https://api.github.com/repos/${repo}/actions/workflows/${workflow}/runs?per_page=20`,
+        { headers }
+      )
+      if (!response.ok) throw new Error(`${workflow}: HTTP ${response.status}`)
+      const { workflow_runs: workflowRuns = [] } = await response.json()
+      runs.push(...workflowRuns)
+    }
     return runs
   } catch (error) {
     console.log(`::warning::Could not list S3 upload runs (${error.message}); using a time window to identify new releases.`)
@@ -95,19 +106,26 @@ async function discoverManifests (options) {
   const response = await fetchWithRetry(`https://api.github.com/repos/${options.repo}/releases?per_page=30`, { headers })
   if (!response.ok) throw new Error(`Could not list releases: HTTP ${response.status}`)
 
-  const uploadRuns = await listUploadRuns(options.repo, headers)
+  const uploadRuns = await listUploadRuns(options.repo, options.uploadWorkflows, headers)
 
-  const isPending = (release) => {
+  // The release is published (manifest attached) before the S3 upload job finishes,
+  // and that job runs inside the same workflow run that published the release, so the
+  // run starts before published_at. Pending therefore means "an upload run is active",
+  // not "a run started after the release". Only the newest release can be mid-upload.
+  const isPending = (release, isNewest) => {
+    if (!isNewest) return false
     if (uploadRuns === null) return isWithinGrace(release.published_at)
-    const matchingRun = uploadRuns.find(r => new Date(r.created_at) >= new Date(release.published_at))
-    return matchingRun ? isPipelineActive(matchingRun) : isWithinGrace(release.published_at)
+    return uploadRuns.some(isPipelineActive)
   }
 
   const found = []
   let skipped = 0
+  let isNewest = true
   for (const release of await response.json()) {
     if (release.draft || release.prerelease) continue
-    if (isPending(release)) {
+    const pending = isPending(release, isNewest)
+    isNewest = false
+    if (pending) {
       console.log(`Skipping ${release.tag_name} — S3 upload may still be in progress.`)
       skipped++
       continue
