@@ -46,6 +46,7 @@ permissions:
   contents: write      # create/upload GitHub Release
   id-token: write      # npm Trusted Publishing + attestation OIDC
   attestations: write  # actions/attest-build-provenance
+  actions: write       # dispatch release-notes-docs-pr.yml in the calling repo
 
 jobs:
   publish_and_deploy:
@@ -252,6 +253,23 @@ jobs:
         TAG="v${{ env.PACKAGE_VERSION }}"
         gh release edit "$TAG" --draft=false
         echo "Published release $TAG — now immutable"
+
+    # Releases published with GITHUB_TOKEN do not fire `release: published`, so
+    # dispatch the calling repo's docs workflow explicitly (workflow_dispatch is exempt).
+    # Skipped when the repo has no such workflow; never fails the publish.
+    - name: Trigger release notes docs PR
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        TAG="v${{ env.PACKAGE_VERSION }}"
+        if gh workflow view release-notes-docs-pr.yml --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+          gh workflow run release-notes-docs-pr.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" \
+            --field tag="$TAG" --field dry_run=false \
+            && echo "Triggered release-notes-docs-pr.yml for $TAG" \
+            || echo "::warning::Failed to trigger release-notes-docs-pr.yml for $TAG (needs actions: write)"
+        else
+          echo "No release-notes-docs-pr.yml in $GITHUB_REPOSITORY, skipping"
+        fi
 
     - name: Publish Summary
       run: |
